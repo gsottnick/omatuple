@@ -31,7 +31,7 @@ jobs:
       # The Omarchy release whose Commons/Ui the panel is tested against.
       # Pinned so a change in Omarchy can't fail unrelated PRs; bump it when
       # a new stable Omarchy ships.
-      OMARCHY_REF: v4.0.6
+      OMARCHY_REF: v4.6.0
       DEBIAN_FRONTEND: noninteractive
     steps:
       - name: Install git, Python, Qt's runtime libraries and D-Bus
