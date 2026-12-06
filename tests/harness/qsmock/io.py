@@ -315,6 +315,8 @@ class FileView(QObject):
 
     watchChanges = _flag("_watch_changes", False)
     printErrors = _flag("_print_errors", True)
+    preload = _flag("_preload", True)   # Omarchy 4.6 sets it
+    blockAllReads = _flag("_block_all_reads", False)   # Omarchy 4.6 sets it (Commons/WatchedFile)
     blockLoading = _flag("_block", False)
     blockLoadingUntilLoaded = _flag("_block", False)
     del _flag

@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -18,8 +19,8 @@ Panel {
   // only the first registers; the rest log a warning, as first-party widgets do.
   manageIpc: false
 
-  readonly property color foreground: bar ? bar.foreground : Color.foreground
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
+  readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property color dim: Qt.darker(foreground, 1.55)
   // Appearance settings, all read from this widget's shell.json entry.
   readonly property string barStyle: Model.barStyle(settings)
@@ -29,8 +30,8 @@ Panel {
   readonly property bool listsShown: ready && !paged && (showRooms || showPeople)
   // A theme role rather than a colour, so it follows theme changes.
   readonly property string accentRole: setting("accent", "theme")
-  readonly property color accent: accentRole === "foreground" ? Color.foreground
-    : (accentRole === "urgent" ? Color.urgent : Color.accent)
+  readonly property color accent: accentRole === "foreground" ? Commons.Color.foreground
+    : (accentRole === "urgent" ? Commons.Color.urgent : Commons.Color.accent)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property color hoverFill: Style.hoverFillFor(foreground, accent)
   readonly property color selectedFill: Style.selectedFillFor(foreground, accent)
