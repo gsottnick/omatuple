@@ -84,7 +84,7 @@ emit resolve "Checking the latest Tuple release"
 
 # HTTPS only, redirects included: the checksum comes from this answer, so a
 # downgrade to plain HTTP anywhere would let the network swap binary and checksum.
-manifest="$(curl -fsSL --proto '=https' --proto-redir '=https' -H "Accept: ${VERSION_ACCEPT}" "${VERSION_ENDPOINT}?arch=${arch}" 2>/dev/null)" \
+manifest="$(curl -fsSL --max-time 30 --proto '=https' --proto-redir '=https' -H "Accept: ${VERSION_ACCEPT}" "${VERSION_ENDPOINT}?arch=${arch}" 2>/dev/null)" \
   || fail "could not reach Tuple's release service"
 
 # The endpoint answers {"version":…,"sha256":…,"url":…}. Parse without jq so

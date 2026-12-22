@@ -5,8 +5,8 @@ each upstream follow the table. File links land here once reports are filed.
 
 Processed against Tuple for Linux v2026_12_21.0 on 2026-12-22 (issue #50): the
 daemon API requests Omatuple relies on and the signed-out state are unchanged;
-`feedback` and `webcam` are new commands. No live call was made, so the
-share-time behaviors below were not re-tested. Worth re-testing first: the
+`feedback` and `webcam` are new commands. A live room call connected; nothing
+was shared in it, so the share-time behaviors below were not re-tested. Worth re-testing first: the
 Xwayland crash, because Xwayland 24.1.15 fixed an out-of-range write in XTest
 and Tuple rewrote its remote input code since v2026_11_02.0.
 

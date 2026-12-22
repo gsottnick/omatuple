@@ -1,6 +1,19 @@
 #!/bin/sh
 # Stands in for Tuple's release service, so the panel tests never reach the
-# network. Offers a newer client only when the `update` flag is set.
+# network. Offers a newer client only when the `update` flag is set; the
+# download is the fake client itself. With `call_during_update`, a call starts
+# while it downloads.
+set -eu
+STATE="${FAKE_TUPLE_STATE:?}"
+client="$(dirname "$0")/tuple"
+case " $* " in
+  *" -o "*)
+    while [ "$1" != -o ]; do shift; done
+    cp "$client" "$2"
+    if [ -f "$STATE/call_during_update" ]; then : > "$STATE/in_call"; sleep 1; fi
+    exit 0 ;;
+esac
 version=v2026_11_02.0
-[ -f "${FAKE_TUPLE_STATE:?}/update" ] && version=v2026_12_21.0
-printf '{"version":"%s","sha256":"%064d","url":"https://tuple-client-releases.s3.amazonaws.com/linux/%s/x86_64/tuple"}\n' "$version" 0 "$version"
+[ ! -f "$STATE/update" ] || version=v2026_12_21.0
+sha="$(sha256sum "$client" | cut -d' ' -f1)"
+printf '{"version":"%s","sha256":"%s","url":"https://tuple-client-releases.s3.amazonaws.com/linux/%s/x86_64/tuple"}\n' "$version" "$sha" "$version"

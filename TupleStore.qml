@@ -529,10 +529,8 @@ Singleton {
     installMessage = "Checking the latest Tuple release…"
     error = ""
     var args = [pluginDir + "/bin/tuple-install", "--json"]
-    if (_updating) {
-      args.push("--dest", binaryPath.replace(/\/[^\/]*$/, ""))
-      stopStreams()
-    }
+    // The streams stay up: they are how a call that starts meanwhile is seen.
+    if (_updating) args.push("--dest", binaryPath.replace(/\/[^\/]*$/, ""))
     installProcess.command = args
     installProcess.running = true
   }
@@ -899,6 +897,12 @@ Singleton {
       // The running daemon is still the old binary; stopping it lets the
       // streams start the new one.
       if (exitCode === 0 && root._updating) {
+        // It would also cut a call that began during the download.
+        if (root.inCall || root.outgoing) {
+          root.fail("The new Tuple is ready. Click Update again after this call.")
+          return
+        }
+        root.latestVersion = ""
         stopAfterUpdate.command = root.command(["stop"])
         stopAfterUpdate.running = true
       } else {
