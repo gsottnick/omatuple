@@ -4,13 +4,14 @@ Usage:
   tuple [command]
 
 Available Commands:
-  agent         Agent operating guidance and communication
+  agent         Agent operating guidance
   auth          Finish the login process
   call          Call lifecycle
   capture       Capture and inspect call history
   completion    Generate the autocompletion script for the specified shell
   connect       Connect an AI agent to Tuple
   contacts      People and availability
+  feedback      Tell the Tuple team about using this CLI
   help          Help about any command
   login         Start the login process
   logout        Log out
@@ -23,6 +24,7 @@ Available Commands:
   state         Show current application state
   stop          Stop the daemon
   version       Print the app version
+  webcam        List cameras, open the camera picker to share your webcam, and stop sharing it
   whoami        Print the authenticated user's identity
 
 Deprecated Commands:

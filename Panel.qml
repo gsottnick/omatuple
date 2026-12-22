@@ -161,6 +161,7 @@ Panel {
     roomList.positionViewAtBeginning()
     peopleList.positionViewAtBeginning()
     if (!TupleStore.installed) TupleStore.probe()
+    else TupleStore.checkForUpdate()
     Qt.callLater(function() { keyCatcher.forceActiveFocus() })
   }
   onRoomsChanged: ensureCursor()
@@ -938,8 +939,8 @@ Panel {
               anchors.left: parent.left
               anchors.right: footerActions.left
               anchors.verticalCenter: parent.verticalCenter
-              text: !TupleStore.installed ? "" : "Tuple " + (TupleStore.version || "")
-                + (TupleStore.updateVersion !== "" ? " · " + TupleStore.updateVersion + " available" : "")
+              text: !TupleStore.installed ? "" : TupleStore.updateVersion !== ""
+                ? TupleStore.updateVersion + " available" : "Tuple " + (TupleStore.version || "")
               color: root.dim
               font.family: root.fontFamily
               font.pixelSize: Style.font.caption
@@ -952,10 +953,14 @@ Panel {
               anchors.verticalCenter: parent.verticalCenter
               spacing: Style.space(4)
 
-              PanelActionButton {
-                visible: TupleStore.updateVersion !== ""
-                iconText: "\u{f01da}"
-                tooltipText: "Update Tuple"
+              Button {
+                objectName: "updateTuple"
+                visible: TupleStore.updateVersion !== "" && !TupleStore.installing
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Update"
+                fontSize: Style.font.caption
+                verticalPadding: Style.space(3)
+                bordered: true
                 foreground: root.accent
                 fontFamily: root.fontFamily
                 onClicked: TupleStore.install()

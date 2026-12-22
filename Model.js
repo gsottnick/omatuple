@@ -83,8 +83,7 @@ function parseState(raw) {
     roomSlug: call ? text(call.active_room_slug) : "",
     participants: participants,
     connected: participants.some(function(p) { return p.connected }),
-    version: text(s.app_version),
-    updateVersion: text(s.available_update_version)
+    version: text(s.app_version)
   }
 }
 
@@ -305,6 +304,17 @@ function hyprlandEpoch(signature) {
 // found." names nothing, so a healthy session reads as false.
 function xwaylandDead(output) {
   return text(output).split("\n").some(function(l) { return l.indexOf("Xwayland") !== -1 })
+}
+
+// Tuple versions are v<year>_<month>_<day>.<build>. False unless both are known.
+function isNewer(latest, current) {
+  var a = text(latest).match(/\d+/g), b = text(current).match(/\d+/g)
+  if (!a || !b) return false
+  for (var i = 0; i < Math.max(a.length, b.length); i++) {
+    var diff = Number(a[i] || 0) - Number(b[i] || 0)
+    if (diff !== 0) return diff > 0
+  }
+  return false
 }
 
 function parseInstallEvent(line) {

@@ -226,6 +226,19 @@ class PanelTest(unittest.TestCase):
         self.assertIn("contacts follow --format json", harness.argv())
         self.assertIn("rooms follow --format json", harness.argv())
 
+    def test_a_newer_tuple_is_offered_although_the_client_reports_none(self):
+        current = self.harness(logged_in=True).run()
+        self.assertEqual(current["updateVersion"], "")
+        behind = self.harness(logged_in=True, flags=("update",)).run()
+        self.assertEqual(behind["updateVersion"], "v2026_12_21.0")
+
+    def test_update_never_drops_a_call(self):
+        harness = self.harness(logged_in=True, in_call=True, flags=("update",))
+        final = harness.run(steps=("click:updateTuple",))
+        self.assertIn("Leave the call", final["error"])
+        self.assertFalse(final["installing"])
+        self.assertTrue(final["inCall"])
+
     def test_rooms_report_occupants_and_active_means_occupied(self):
         harness = self.harness(logged_in=True)
         state = harness.run(["wait:200"])

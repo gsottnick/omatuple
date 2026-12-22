@@ -1,0 +1,6 @@
+#!/bin/sh
+# Stands in for Tuple's release service, so the panel tests never reach the
+# network. Offers a newer client only when the `update` flag is set.
+version=v2026_11_02.0
+[ -f "${FAKE_TUPLE_STATE:?}/update" ] && version=v2026_12_21.0
+printf '{"version":"%s","sha256":"%064d","url":"https://tuple-client-releases.s3.amazonaws.com/linux/%s/x86_64/tuple"}\n' "$version" 0 "$version"

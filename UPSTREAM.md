@@ -3,11 +3,12 @@
 Bugs outside Omatuple that we are waiting on. One row per problem; drafts for
 each upstream follow the table. File links land here once reports are filed.
 
-Processed against Tuple for Linux v2026_11_02.0 on 2026-11-02 (issue #35): the
-CLI surface and the daemon API Omatuple uses are unchanged. No live call was
-available this pass (the second machine was offline), so the share-time
-behaviors below — the Xwayland crash, annotations, the portal-picker freeze —
-were not re-tested against the new client.
+Processed against Tuple for Linux v2026_12_21.0 on 2026-12-22 (issue #50): the
+daemon API requests Omatuple relies on and the signed-out state are unchanged;
+`feedback` and `webcam` are new commands. No live call was made, so the
+share-time behaviors below were not re-tested. Worth re-testing first: the
+Xwayland crash, because Xwayland 24.1.15 fixed an out-of-range write in XTest
+and Tuple rewrote its remote input code since v2026_11_02.0.
 
 | Problem | What the user sees | Who must fix it | Status | Omatuple's workaround |
 | --- | --- | --- | --- | --- |
@@ -24,6 +25,7 @@ were not re-tested against the new client.
 | The remote cursor is oversized and doesn't scale with resolution | A huge pointer on high-DPI screens | Tuple | not reproduced: the size looked fine in the 2026-10-29 test; reopen if it comes back | none |
 | No annotation toolbar for the person sharing | You can't pick tools or undo what viewers drew while sharing | Tuple | draft below | none |
 | `share` and `unshare` are deprecated with no replacement | Screen sharing hangs on deprecated verbs; a future client could drop them with nothing to take their place | Tuple | draft below | Omatuple hides Share if `tuple --help` stops listing the verbs |
+| `available_update_version` stays null while newer releases exist | Seen 2026-12-22 on v2026_11_02.0, seven weeks behind; newer clients refuse calls with one that old, so calls never connect | Tuple | not reported | Omatuple asks the release service itself and shows an Update button |
 | The client records no "favorited at" time, so favorites can't sort by recency | Favorites can only sort alphabetically | Tuple | draft below | Omatuple sorts favorites A to Z |
 
 ## Draft: report to Tuple support
