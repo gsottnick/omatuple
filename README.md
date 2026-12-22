@@ -47,7 +47,8 @@ dropdown rather than by Omarchy.
   window, with buttons to draw on their screen or take control. Tested with a
   macOS sharer: both work.
 - **Install and update**: downloads the official client and checks it against
-  Tuple's published checksum. Offers updates when Tuple releases one.
+  Tuple's published checksum. Asks Tuple's release service for a newer version
+  when the panel opens, and shows an Update button when there is one.
 - **Diagnose with my agent**: the bug button in the panel hands a problem to
   your default coding agent, which can find the cause and, with your approval,
   open a pull request or issue here. See [Getting help](#getting-help).

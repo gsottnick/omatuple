@@ -47,7 +47,10 @@ Singleton {
   property bool sharing: false
   property var participants: []
   property string version: ""
-  property string updateVersion: ""
+  // Asked of Tuple's release service: the client's own available_update_version
+  // stays null even when it is weeks behind.
+  property string latestVersion: ""
+  readonly property string updateVersion: Model.isNewer(latestVersion, version) ? latestVersion : ""
   property var contacts: []
   property var rooms: []
 
@@ -174,7 +177,6 @@ Singleton {
     connected = s.connected
     muted = s.muted
     version = s.version
-    updateVersion = s.updateVersion
     inCall = s.inCall
     // Only a connection or the end of the call settles our ring out; an idle
     // snapshot before the daemon reports the new call must not.
@@ -506,6 +508,14 @@ Singleton {
 
   // ---------------------------------------------------------------- install
 
+  // Runs when the widget starts and when the panel opens, at most once an hour.
+  // A failed check (offline) is silent and tried again next time.
+  function checkForUpdate() {
+    if (!installed || installing || updateCheck.running) return
+    if (new Date().getTime() - _checkedAt < 3600000) return
+    updateCheck.running = true
+  }
+
   // An update goes where the current binary already is; a first install uses
   // the installer's own default ($XDG_BIN_HOME or ~/.local/bin).
   function install() {
@@ -519,10 +529,8 @@ Singleton {
     installMessage = "Checking the latest Tuple release…"
     error = ""
     var args = [pluginDir + "/bin/tuple-install", "--json"]
-    if (_updating) {
-      args.push("--dest", binaryPath.replace(/\/[^\/]*$/, ""))
-      stopStreams()
-    }
+    // The streams stay up: they are how a call that starts meanwhile is seen.
+    if (_updating) args.push("--dest", binaryPath.replace(/\/[^\/]*$/, ""))
     installProcess.command = args
     installProcess.running = true
   }
@@ -534,6 +542,7 @@ Singleton {
   property string _authFrame: ""
   property string _authReply: ""
   property bool _updating: false
+  property real _checkedAt: 0
 
   // True from Share until the client reports sharing or 60 s pass: the daemon
   // is blocked on the portal picker meanwhile.
@@ -647,6 +656,7 @@ Singleton {
       helpProcess.command = root.command(["--help"])
       helpProcess.running = true
       root.startStreams()
+      root.checkForUpdate()
     }
   }
 
@@ -858,6 +868,19 @@ Singleton {
   }
 
   Process {
+    id: updateCheck
+    command: [root.pluginDir + "/bin/tuple-install", "--check", "--json"]
+    stdout: SplitParser {
+      onRead: function(line) {
+        var event = Model.parseInstallEvent(line)
+        if (!event || event.stage !== "done") return
+        root._checkedAt = new Date().getTime()
+        root.latestVersion = event.version
+      }
+    }
+  }
+
+  Process {
     id: installProcess
     stdout: SplitParser {
       onRead: function(line) {
@@ -874,7 +897,12 @@ Singleton {
       // The running daemon is still the old binary; stopping it lets the
       // streams start the new one.
       if (exitCode === 0 && root._updating) {
-        root.updateVersion = ""
+        // It would also cut a call that began during the download.
+        if (root.inCall || root.outgoing) {
+          root.fail("The new Tuple is ready. Click Update again after this call.")
+          return
+        }
+        root.latestVersion = ""
         stopAfterUpdate.command = root.command(["stop"])
         stopAfterUpdate.running = true
       } else {

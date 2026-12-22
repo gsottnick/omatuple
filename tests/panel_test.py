@@ -63,6 +63,10 @@ class Harness:
             (self.state / flag).touch()
 
         path = path_without_tuple()
+        # A copy: an update writes over the client it finds on PATH.
+        client = self.workdir / "fake-tuple"
+        shutil.copytree(FAKE_CLIENT_DIR, client)
+        shutil.copytree(HERE / "fixtures", self.workdir / "fixtures")
         # A short, private runtime dir: Unix socket paths are limited to ~108 bytes.
         self.runtime = Path(tempfile.mkdtemp(prefix="tr", dir="/tmp"))
         os.chmod(self.runtime, 0o700)
@@ -75,7 +79,7 @@ class Harness:
             XDG_BIN_HOME="",
             XDG_RUNTIME_DIR=str(self.runtime),
             HYPRLAND_INSTANCE_SIGNATURE="fake00000000_1700000000_1",
-            PATH=f"{FAKE_CLIENT_DIR}:{path}" if installed else path,
+            PATH=f"{client}:{path}" if installed else path,
         )
 
     def run(self, steps=(), settle=1500, step_delay=700, settings=None, font_size=12):
@@ -225,6 +229,36 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(state["user"]["name"], "Ada")
         self.assertIn("contacts follow --format json", harness.argv())
         self.assertIn("rooms follow --format json", harness.argv())
+
+    def test_a_newer_tuple_is_offered_although_the_client_reports_none(self):
+        current = self.harness(logged_in=True).run()
+        self.assertEqual(current["updateVersion"], "")
+        behind = self.harness(logged_in=True, flags=("update",)).run()
+        self.assertEqual(behind["updateVersion"], "v2026_12_21.0")
+
+    def test_update_installs_restarts_tuple_and_stops_offering(self):
+        harness = self.harness(logged_in=True, flags=("update",))
+        final = harness.run(["click:updateTuple", "wait:3000"])
+        self.assertEqual(final["error"], "")
+        self.assertIn("stop", harness.argv())
+        self.assertEqual(final["updateVersion"], "")
+        self.assertTrue(final["daemonRunning"])
+
+    def test_a_call_that_starts_during_the_update_is_not_cut(self):
+        harness = self.harness(logged_in=True, flags=("update", "call_during_update"))
+        final = harness.run(["click:updateTuple", "wait:3000"])
+        self.assertNotIn("stop", harness.argv())
+        self.assertTrue(final["inCall"])
+        self.assertFalse(final["installing"])
+        self.assertIn("after this call", final["error"])
+        self.assertEqual(final["updateVersion"], "v2026_12_21.0")
+
+    def test_update_is_refused_in_a_call(self):
+        harness = self.harness(logged_in=True, in_call=True, flags=("update",))
+        final = harness.run(steps=("click:updateTuple",))
+        self.assertIn("Leave the call", final["error"])
+        self.assertFalse(final["installing"])
+        self.assertTrue(final["inCall"])
 
     def test_rooms_report_occupants_and_active_means_occupied(self):
         harness = self.harness(logged_in=True)

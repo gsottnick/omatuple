@@ -69,6 +69,12 @@ this plugin is built on. Behaviour that is not obvious from `tuple --help`:
 - `--format json` works everywhere. Errors arrive on stderr as
   `{"error": "..."}`. The older verbs (`login`, `auth`, `logout`, `start`,
   `stop`, `share`, `unshare`) print plain text and reject `--help`.
+- `available_update_version` stayed null with the client seven weeks behind
+  (2026-12-22), so the store asks Tuple's release service itself
+  (`bin/tuple-install --check`) at startup and when the panel opens, not
+  again for an hour once it got an answer.
+- Newer clients refuse calls with an outdated one: the log says
+  `removing peer from call: updated_client` and nobody ever connects.
 - A signed-out `state` reports `user.id` as `0`, not a null user.
 - `tuple auth` takes the code only as an argument. The CLI just forwards it to
   the daemon over `$XDG_RUNTIME_DIR/tuple-0` (private, mode 0700): an 8-byte

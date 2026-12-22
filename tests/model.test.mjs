@@ -41,7 +41,6 @@ test("a signed-in idle state carries the user and no call", () => {
   assert.equal(s.user.name, "Ada")
   assert.equal(s.inCall, false)
   assert.equal(s.version, "v2026_11_02.0")
-  assert.equal(s.updateVersion, "")
 })
 
 test("the state stream follows a whole call: ringing, connected, mute, unmute, hang up", () => {
@@ -53,6 +52,16 @@ test("the state stream follows a whole call: ringing, connected, mute, unmute, h
   assert.equal(states[7].muted, false)
   assert.equal(states[5].participants.length, 1)
   assert.equal(states[9].callId, "")
+})
+
+test("an update is offered only for a newer Tuple", () => {
+  assert.equal(Model.isNewer("v2026_12_21.0", "v2026_11_02.0"), true)
+  assert.equal(Model.isNewer("v2026_12_21.1", "v2026_12_21.0"), true)
+  assert.equal(Model.isNewer("v2027_01_05.0", "v2026_12_21.0"), true)
+  assert.equal(Model.isNewer("v2026_12_21.0", "v2026_12_21.0"), false)
+  assert.equal(Model.isNewer("v2026_11_25.0", "v2026_12_21.0"), false)
+  assert.equal(Model.isNewer("", "v2026_12_21.0"), false)
+  assert.equal(Model.isNewer("v2026_12_21.0", ""), false)
 })
 
 test("garbage never parses as state", () => {

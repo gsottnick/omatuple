@@ -258,7 +258,10 @@ def apply_step(step: str, plugin: QObject, store: QObject, harness=None):
         (Path(os.environ["FAKE_TUPLE_STATE"]) / argument).unlink(missing_ok=True)
     elif name == "click":
         # A settings control, as if clicked: its own signal, so its wiring runs.
-        QMetaObject.invokeMethod(plugin.findChild(QObject, argument), "clicked")
+        control = plugin.findChild(QObject, argument)
+        if not control.property("visible"):
+            raise SystemExit(f"{step}: not visible, so nobody could click it")
+        QMetaObject.invokeMethod(control, "clicked")
     elif name == "pick":
         control, _, value = argument.partition("=")
         QMetaObject.invokeMethod(
